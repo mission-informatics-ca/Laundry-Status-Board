@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>98 Eaton Avenue Laundry Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --panel:#F4F2EC;
+    --panel-2:#FFFFFF;
+    --ink:#20242B;
+    --ink-soft:#5B6068;
+    --line:#DAD6CC;
+    --line-strong:#C3BEB1;
+    --free:#2E8B57;
+    --free-bg:#E4F3EA;
+    --inuse:#D9861F;
+    --inuse-bg:#FBEDDA;
+    --reserved:#7A56B0;
+    --reserved-bg:#EFE8F9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .app{
+    font-family:'Figtree',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--panel);
+    padding:28px 22px 40px;
+    max-width:520px;
+    margin:0 auto;
+    border-radius:20px;
+  }
+  .masthead{margin-bottom:18px;}
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+    font-weight:600;
+  }
+  h1{
+    font-size:21px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .plate{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px 22px 20px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.02) inset;
+    margin-bottom:18px;
+  }
+  .machine-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:700;
+    margin:0 0 14px;
+  }
+  .machine-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--ink-soft);
+  }
+
+  .status-face{
+    border-radius:16px;
+    padding:20px 18px;
+    text-align:center;
+    transition:background 0.25s ease;
+    border:1px solid transparent;
+  }
+  .status-face.free{background:var(--free-bg);border-color:#c7e6d3;}
+  .status-face.inuse{background:var(--inuse-bg);border-color:#f0d3a3;}
+  .status-face.reserved{background:var(--reserved-bg);border-color:#d9c8ef;}
+
+  .status-word{
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 6px;
+  }
+  .free .status-word{color:var(--free);}
+  .inuse .status-word{color:var(--inuse);}
+  .reserved .status-word{color:var(--reserved);}
+
+  .status-sub{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .eta-readout{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    margin:10px 0 2px;
+    color:var(--ink);
+  }
+
+  .dial-row{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+  }
+  .dial-btn{
+    flex:1;
+    padding:11px 8px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    font-family:'Figtree',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .dial-btn:hover{border-color:var(--line-strong);}
+  .dial-btn.active.free{background:var(--free);color:#fff;border-color:var(--free);}
+  .dial-btn.active.inuse{background:var(--inuse);color:#fff;border-color:var(--inuse);}
+
+  .fields{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  .field.full{grid-column:1 / -1;}
+  label{
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+  }
+  select, input[type="number"], input[type="text"], input[type="tel"], input[type="datetime-local"]{
+    font-family:'Figtree',sans-serif;
+    font-size:14px;
+    padding:9px 10px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--ink);
+    width:100%;
+  }
+  select:focus, input:focus{
+    outline:none;
+    border-color:var(--line-strong);
+    box-shadow:0 0 0 3px rgba(0,0,0,0.04);
+  }
+  .eta-inline{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .eta-inline input{width:64px;flex:none;}
+  .eta-inline span{font-size:13px;color:var(--ink-soft);}
+
+  .submit-btn{
+    margin-top:14px;
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:var(--ink);
+    color:#fff;
+    font-family:'Figtree',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .submit-btn:hover{opacity:0.88;}
+  .submit-btn:active{transform:scale(0.99);}
+  .submit-btn.reserved-submit{background:var(--reserved);}
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:20px 0 16px;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .divider span{
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+  }
+
+  .reserve-toggle-btn{
+    width:100%;
+    padding:11px;
+    border-radius:10px;
+    border:1px dashed #c9b8e6;
+    background:var(--reserved-bg);
+    color:var(--reserved);
+    font-family:'Figtree',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .reserve-toggle-btn:hover{opacity:0.85;}
+
+  .reservation-panel{
+    margin-top:14px;
+    padding:16px;
+    border-radius:14px;
+    border:1px solid #d9c8ef;
+    background:#FBFAFD;
+  }
+  .reservation-panel-title{
+    font-size:13px;
+    font-weight:700;
+    color:var(--reserved);
+    margin:0 0 12px;
+  }
+
+  .log-title{
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+    margin:20px 0 10px;
+  }
+  .log-entry{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 0;
+    border-top:1px solid var(--line);
+    font-size:13px;
+  }
+  .log-entry:first-child{border-top:none;}
+  .log-left{color:var(--ink);}
+  .log-tag{
+    font-weight:600;
+    margin-right:6px;
+  }
+  .log-tag.free{color:var(--free);}
+  .log-tag.inuse{color:var(--inuse);}
+  .log-tag.reserved{color:var(--reserved);}
+  .log-time{color:var(--ink-soft);white-space:nowrap;}
+  .empty-log{font-size:13px;color:var(--ink-soft);padding:8px 0;}
+
+  .reminder-note{
+    grid-column:1 / -1;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--reserved);
+    background:var(--reserved-bg);
+    border:1px solid #d9c8ef;
+    border-radius:9px;
+    padding:9px 11px;
+    margin:2px 0 0;
+  }
+  .reminder-note strong{font-weight:700;}
+
+  .etiquette-block{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px 22px 22px;
+  }
+  .etiquette-title{
+    font-size:15px;
+    font-weight:700;
+    margin:0 0 12px;
+  }
+  .etiquette-list{
+    margin:0;
+    padding:0;
+    list-style:none;
+    counter-reset:etiquette;
+  }
+  .etiquette-list li{
+    counter-increment:etiquette;
+    display:flex;
+    gap:10px;
+    padding:8px 0;
+    border-top:1px solid var(--line);
+    font-size:13px;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .etiquette-list li:first-child{border-top:none;}
+  .etiquette-list li::before{
+    content:counter(etiquette);
+    flex:none;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:var(--panel);
+    color:var(--ink-soft);
+    font-size:11px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:1px;
+  }
+  .etiquette-thanks{
+    font-size:13px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin:16px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <p class="eyebrow">98 Eaton Avenue</p>
+    <h1>Laundry Status Board</h1>
+  </div>
+
+  <div class="plate" data-machine="washer">
+    <p class="machine-label"><span class="machine-dot"></span>Washer Status</p>
+
+    <div class="status-face free" id="statusFace-washer">
+      <p class="status-word" id="statusWord-washer">Loading...</p>
+      <p class="status-sub" id="statusSub-washer"></p>
+      <div class="eta-readout" id="etaReadout-washer" style="display:none;"></div>
+    </div>
+
+    <div class="dial-row">
+      <button class="dial-btn free" data-status="free" onclick="selectStatus('washer','free')">Free</button>
+      <button class="dial-btn inuse" data-status="inuse" onclick="selectStatus('washer','inuse')">In use</button>
+    </div>
+
+    <div class="fields" id="detailFields-washer" style="display:none;">
+      <div class="field">
+        <label>Household</label>
+        <select id="household-washer">
+          <option value="Unit C - Upper Deck">Unit C - Upper Deck</option>
+          <option value="Unit B - Main Deck">Unit B - Main Deck</option>
+          <option value="Unit A - Lower Deck">Unit A - Lower Deck</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Mobile (optional)</label>
+        <input type="tel" id="mobile-washer" placeholder="416-555-0134">
+      </div>
+      <div class="field" id="inuseEtaField-washer">
+        <label>Free in</label>
+        <div class="eta-inline">
+          <input type="number" id="etaMinutes-washer" min="0" step="5" value="45">
+          <span>min</span>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Note (optional)</label>
+        <input type="text" id="note-washer" placeholder="e.g. delicates, cold wash">
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn-washer" onclick="updateStatus('washer')">Update status</button>
+
+    <div class="divider"><span>or</span></div>
+
+    <button class="reserve-toggle-btn" id="reserveToggle-washer" onclick="toggleReservation('washer')">+ Reserve for later</button>
+
+    <div class="reservation-panel" id="reservationPanel-washer" style="display:none;">
+      <p class="reservation-panel-title">Reserve the washer</p>
+      <div class="fields">
+        <div class="field">
+          <label>Household</label>
+          <select id="res-household-washer">
+            <option value="Unit C - Upper Deck">Unit C - Upper Deck</option>
+            <option value="Unit B - Main Deck">Unit B - Main Deck</option>
+            <option value="Unit A - Lower Deck">Unit A - Lower Deck</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mobile (optional)</label>
+          <input type="tel" id="res-mobile-washer" placeholder="416-555-0134">
+        </div>
+        <div class="field">
+          <label>Reservation start</label>
+          <input type="datetime-local" id="res-start-washer">
+        </div>
+        <div class="field">
+          <label>Reservation end</label>
+          <input type="datetime-local" id="res-end-washer">
+        </div>
+        <div class="field full">
+          <label>Note (optional)</label>
+          <input type="text" id="res-note-washer" placeholder="e.g. delicates, cold wash">
+        </div>
+        <p class="reminder-note">Reservations don't auto-update. Please switch this to <strong>In use</strong> when you start, and <strong>Free</strong> when you're done.</p>
+      </div>
+      <button class="submit-btn reserved-submit" onclick="submitReservation('washer')">Reserve it</button>
+    </div>
+
+    <p class="log-title">Recent activity</p>
+    <div id="logList-washer"><p class="empty-log">Loading log...</p></div>
+  </div>
+
+  <div class="plate" data-machine="dryer">
+    <p class="machine-label"><span class="machine-dot"></span>Dryer Status</p>
+
+    <div class="status-face free" id="statusFace-dryer">
+      <p class="status-word" id="statusWord-dryer">Loading...</p>
+      <p class="status-sub" id="statusSub-dryer"></p>
+      <div class="eta-readout" id="etaReadout-dryer" style="display:none;"></div>
+    </div>
+
+    <div class="dial-row">
+      <button class="dial-btn free" data-status="free" onclick="selectStatus('dryer','free')">Free</button>
+      <button class="dial-btn inuse" data-status="inuse" onclick="selectStatus('dryer','inuse')">In use</button>
+    </div>
+
+    <div class="fields" id="detailFields-dryer" style="display:none;">
+      <div class="field">
+        <label>Household</label>
+        <select id="household-dryer">
+          <option value="Unit C - Upper Deck">Unit C - Upper Deck</option>
+          <option value="Unit B - Main Deck">Unit B - Main Deck</option>
+          <option value="Unit A - Lower Deck">Unit A - Lower Deck</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Mobile (optional)</label>
+        <input type="tel" id="mobile-dryer" placeholder="416-555-0134">
+      </div>
+      <div class="field" id="inuseEtaField-dryer">
+        <label>Free in</label>
+        <div class="eta-inline">
+          <input type="number" id="etaMinutes-dryer" min="0" step="5" value="45">
+          <span>min</span>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Note (optional)</label>
+        <input type="text" id="note-dryer" placeholder="e.g. towels, high heat">
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn-dryer" onclick="updateStatus('dryer')">Update status</button>
+
+    <div class="divider"><span>or</span></div>
+
+    <button class="reserve-toggle-btn" id="reserveToggle-dryer" onclick="toggleReservation('dryer')">+ Reserve for later</button>
+
+    <div class="reservation-panel" id="reservationPanel-dryer" style="display:none;">
+      <p class="reservation-panel-title">Reserve the dryer</p>
+      <div class="fields">
+        <div class="field">
+          <label>Household</label>
+          <select id="res-household-dryer">
+            <option value="Unit C - Upper Deck">Unit C - Upper Deck</option>
+            <option value="Unit B - Main Deck">Unit B - Main Deck</option>
+            <option value="Unit A - Lower Deck">Unit A - Lower Deck</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mobile (optional)</label>
+          <input type="tel" id="res-mobile-dryer" placeholder="416-555-0134">
+        </div>
+        <div class="field">
+          <label>Reservation start</label>
+          <input type="datetime-local" id="res-start-dryer">
+        </div>
+        <div class="field">
+          <label>Reservation end</label>
+          <input type="datetime-local" id="res-end-dryer">
+        </div>
+        <div class="field full">
+          <label>Note (optional)</label>
+          <input type="text" id="res-note-dryer" placeholder="e.g. towels, high heat">
+        </div>
+        <p class="reminder-note">Reservations don't auto-update. Please switch this to <strong>In use</strong> when you start, and <strong>Free</strong> when you're done.</p>
+      </div>
+      <button class="submit-btn reserved-submit" onclick="submitReservation('dryer')">Reserve it</button>
+    </div>
+
+    <p class="log-title">Recent activity</p>
+    <div id="logList-dryer"><p class="empty-log">Loading log...</p></div>
+  </div>
+
+  <div class="etiquette-block">
+    <p class="etiquette-title">Laundry Room Etiquette</p>
+    <ol class="etiquette-list">
+      <li>Be considerate &mdash; Clear your load out promptly once it's done.</li>
+      <li>Please wipe up spills and empty the lint trap after every dry &mdash; Everyone can appreciate that.</li>
+      <li>Help keep the garbage bin empty &mdash; Take it out if it's full.</li>
+      <li>Do not leave any food or drinks in there &mdash; They will attract rodents and bugs alike.</li>
+      <li>Be mindful of the front door &mdash; Please help keep the leaves, dirt, and bugs out.</li>
+      <li><strong>Most important:</strong> You must update the status board when you start and finish.</li>
+    </ol>
+    <p class="etiquette-thanks">Thanks for keeping our shared laundry room clean and easy for everyone to use! 🙏</p>
+  </div>
+</div>
+
+<script>
+const MACHINES = ['washer', 'dryer'];
+const selected = { washer: 'free', dryer: 'free' };
+const state = { washer: null, dryer: null };
+
+const STATUS_META = {
+  free:     { label: 'Free' },
+  inuse:    { label: 'In use' },
+  reserved: { label: 'Reserved' }
+};
+
+function selectStatus(machine, status){
+  selected[machine] = status;
+  document.querySelectorAll('[data-machine="' + machine + '"] .dial-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.status === status);
+  });
+
+  const fields = document.getElementById('detailFields-' + machine);
+  const inuseField = document.getElementById('inuseEtaField-' + machine);
+  const submitBtn = document.getElementById('submitBtn-' + machine);
+
+  fields.style.display = 'grid';
+  inuseField.style.display = status === 'inuse' ? 'flex' : 'none';
+  submitBtn.textContent = status === 'inuse' ? 'Mark as in use' : 'Mark as free';
+}
+
+function toggleReservation(machine){
+  const panel = document.getElementById('reservationPanel-' + machine);
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+  if(!isOpen){
+    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    const startInput = document.getElementById('res-start-' + machine);
+    if(!startInput.value) startInput.value = now.toISOString().slice(0,16);
+  }
+}
+
+function formatClockTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+function formatDateTime(ts){
+  const d = new Date(ts);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  if(sameDay) return formatClockTime(ts);
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + formatClockTime(ts);
+}
+
+function renderState(machine){
+  const s = state[machine];
+  const face = document.getElementById('statusFace-' + machine);
+  const word = document.getElementById('statusWord-' + machine);
+  const sub = document.getElementById('statusSub-' + machine);
+  const eta = document.getElementById('etaReadout-' + machine);
+
+  if(!s){
+    word.textContent = 'Free';
+    sub.textContent = 'No one is using it';
+    face.className = 'status-face free';
+    eta.style.display = 'none';
+    return;
+  }
+
+  const meta = STATUS_META[s.status];
+  face.className = 'status-face ' + s.status;
+  word.textContent = meta.label;
+  eta.style.display = 'none';
+
+  if(s.status === 'free'){
+    sub.textContent = 'No one is using it';
+    return;
+  }
+
+  const who = s.household || 'Someone';
+  const noteText = s.note ? ' \u2014 ' + s.note : '';
+  const phoneText = s.mobile ? ' (' + s.mobile + ')' : '';
+
+  if(s.status === 'inuse'){
+    sub.textContent = who + phoneText + ' is running it now' + noteText;
+    if(s.etaTimestamp){
+      eta.style.display = 'block';
+      eta.textContent = 'Free by ' + formatClockTime(s.etaTimestamp);
+    }
+  } else {
+    sub.textContent = who + phoneText + ' has it booked' + noteText;
+    if(s.resStart && s.resEnd){
+      eta.style.display = 'block';
+      eta.textContent = formatDateTime(s.resStart) + ' \u2192 ' + formatDateTime(s.resEnd);
+    }
+  }
+}
+
+function renderLog(machine, log){
+  const el = document.getElementById('logList-' + machine);
+  if(!log || log.length === 0){
+    el.innerHTML = '<p class="empty-log">No activity yet.</p>';
+    return;
+  }
+  el.innerHTML = log.slice().reverse().map(entry => {
+    const meta = STATUS_META[entry.status];
+    const who = entry.household || 'Someone';
+    return '<div class="log-entry">' +
+      '<span class="log-left"><span class="log-tag ' + entry.status + '">' + meta.label + '</span>' + who + '</span>' +
+      '<span class="log-time">' + formatClockTime(entry.timestamp) + '</span>' +
+      '</div>';
+  }).join('');
+}
+
+async function loadState(machine){
+  try{
+    const result = await window.storage.get('laundry-state-' + machine, true);
+    state[machine] = result ? JSON.parse(result.value) : null;
+  } catch(e){
+    state[machine] = null;
+  }
+  renderState(machine);
+
+  try{
+    const logResult = await window.storage.get('laundry-log-' + machine, true);
+    const log = logResult ? JSON.parse(logResult.value) : [];
+    renderLog(machine, log);
+  } catch(e){
+    renderLog(machine, []);
+  }
+}
+
+async function saveState(machine, newState, logStatus, logHousehold){
+  const now = newState.updatedAt;
+  try{
+    await window.storage.set('laundry-state-' + machine, JSON.stringify(newState), true);
+
+    let log = [];
+    try{
+      const logResult = await window.storage.get('laundry-log-' + machine, true);
+      log = logResult ? JSON.parse(logResult.value) : [];
+    } catch(e){ log = []; }
+
+    log.push({ status: logStatus, household: logHousehold, timestamp: now });
+    if(log.length > 15) log = log.slice(log.length - 15);
+
+    await window.storage.set('laundry-log-' + machine, JSON.stringify(log), true);
+
+    state[machine] = newState;
+    renderState(machine);
+    renderLog(machine, log);
+  } catch(e){
+    alert('Could not save. Check your connection and try again.');
+  }
+}
+
+async function updateStatus(machine){
+  const status = selected[machine];
+  const household = document.getElementById('household-' + machine).value;
+  const mobile = document.getElementById('mobile-' + machine).value.trim();
+  const note = document.getElementById('note-' + machine).value.trim();
+  const now = Date.now();
+
+  const newState = {
+    status: status,
+    household: status === 'free' ? null : household,
+    mobile: status === 'free' ? null : mobile,
+    note: status === 'free' ? null : note,
+    etaTimestamp: null,
+    resStart: null,
+    resEnd: null,
+    updatedAt: now
+  };
+
+  if(status === 'inuse'){
+    const minutes = parseInt(document.getElementById('etaMinutes-' + machine).value, 10) || 0;
+    newState.etaTimestamp = now + minutes * 60000;
+  }
+
+  await saveState(machine, newState, status, household);
+}
+
+async function submitReservation(machine){
+  const household = document.getElementById('res-household-' + machine).value;
+  const mobile = document.getElementById('res-mobile-' + machine).value.trim();
+  const note = document.getElementById('res-note-' + machine).value.trim();
+  const startVal = document.getElementById('res-start-' + machine).value;
+  const endVal = document.getElementById('res-end-' + machine).value;
+  const now = Date.now();
+
+  if(!startVal || !endVal){
+    alert('Please set both a reservation start and end time.');
+    return;
+  }
+  const startTs = new Date(startVal).getTime();
+  const endTs = new Date(endVal).getTime();
+  if(endTs <= startTs){
+    alert('Reservation end time must be after the start time.');
+    return;
+  }
+
+  const newState = {
+    status: 'reserved',
+    household: household,
+    mobile: mobile,
+    note: note,
+    etaTimestamp: null,
+    resStart: startTs,
+    resEnd: endTs,
+    updatedAt: now
+  };
+
+  await saveState(machine, newState, 'reserved', household);
+  document.getElementById('reservationPanel-' + machine).style.display = 'none';
+}
+
+MACHINES.forEach(m => {
+  selectStatus(m, 'free');
+  loadState(m);
+});
+setInterval(() => MACHINES.forEach(loadState), 15000);
+</script>
+</body>
+</html>
